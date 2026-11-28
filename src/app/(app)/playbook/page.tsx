@@ -4,12 +4,16 @@ import { PageHeader } from "@/components/PageHeader";
 import { SetupExampleChart, TrendDiagram } from "@/components/SetupExampleChart";
 import { requireOnboarded } from "@/lib/data";
 import { gbp, pct, rMultiple, tone } from "@/lib/format";
-import { listRules, listSetups, listTrades, toClosed } from "@/lib/journal";
-import { groupStats, londonDay } from "@/lib/maths";
+import { accountBalance, listRules, listSetups, listTrades, toClosed } from "@/lib/journal";
+import { eventsOn } from "@/lib/market/events";
+import { ukClock } from "@/lib/market/time";
+import { dayBanner } from "@/lib/market/today";
+import { groupStats, londonDay, weeklyTrades } from "@/lib/maths";
 import { planDay, type Trend, type Zone } from "@/lib/playbook";
 import type { Setup } from "@/lib/types";
 import { BiasForm } from "./BiasForm";
 import { RulesEditor } from "./RulesEditor";
+import { PreTradeChecklist } from "./PreTradeChecklist";
 import { EditableSetup, SetupEditor } from "./SetupEditor";
 import { TodayTab } from "./TodayTab";
 
@@ -18,6 +22,7 @@ export const metadata: Metadata = { title: "Playbook" };
 const TABS = [
   { key: "bias", label: "1 · Bias" },
   { key: "setup", label: "2 · Setup" },
+  { key: "check", label: "3 · Checklist" },
   { key: "today", label: "Trade today?" },
 ] as const;
 
@@ -41,6 +46,7 @@ export default async function PlaybookPage({ searchParams }: PageProps<"/playboo
         </nav>
         {tab === "bias" && <BiasTab />}
         {tab === "setup" && <SetupTab selected={typeof sp.s === "string" ? sp.s : undefined} />}
+        {tab === "check" && <ChecklistTab />}
         {tab === "today" && <TodayTab selected={typeof sp.d === "string" ? sp.d : undefined} />}
       </main>
     </>
@@ -93,6 +99,36 @@ async function BiasTab() {
   );
 }
 
+async function ChecklistTab() {
+  const now = new Date();
+  const today = londonDay(now);
+  const { supabase, profile } = await requireOnboarded();
+  const trades = await listTrades(supabase);
+  const balance = accountBalance(profile.starting_balance, trades);
+  const banner = dayBanner(today, eventsOn(today), ukClock);
+  const newsWarning =
+    banner?.tone === "bad"
+      ? `No-trade day: ${banner.reasons.map((r) => (r.ukTime ? `${r.label} at ${r.ukTime} UK` : r.label)).join(", ")}.`
+      : null;
+  const week = weeklyTrades(trades, now);
+
+  return (
+    <>
+      <PreTradeChecklist
+        day={today}
+        riskLow={gbp(balance * 0.01)}
+        riskHigh={gbp(balance * 0.02)}
+        balance={gbp(balance)}
+        newsWarning={newsWarning}
+        week={{ used: week.used, max: week.max, full: week.full }}
+      />
+      <Link className="btn sec" href="/playbook?tab=today">
+        Next: Trade today? →
+      </Link>
+    </>
+  );
+}
+
 async function SetupTab({ selected }: { selected?: string }) {
   const { supabase, userId } = await requireOnboarded();
   const [setups, rules, trades] = await Promise.all([listSetups(supabase), listRules(supabase), listTrades(supabase)]);
@@ -125,6 +161,9 @@ async function SetupTab({ selected }: { selected?: string }) {
       )}
 
       <RulesEditor rules={rules} />
+      <Link className="btn sec" href="/playbook?tab=check">
+        Next: Step 3, the checklist →
+      </Link>
     </>
   );
 }
