@@ -88,22 +88,15 @@ export function tradeVerdict(args: {
   if (s.earlyClose) notes.push(`Half day (${s.earlyClose}): the market shuts at ${args.ukTime(s.closeAt)} UK.`);
   if (args.bias && args.bias.key !== "buys") notes.push(`Your bias: ${args.bias.title.toLowerCase()}.`);
 
-  if (during) {
-    const at = nyTime(args.day, during.timeNy);
+  // Your plan: sit out days with big scheduled news.
+  const big = [pre, during].filter((e): e is MarketEvent => !!e);
+  if (big.length) {
+    const list = big.map((e) => `${e.title} at ${args.ukTime(nyTime(args.day, e.timeNy))} UK`).join(" and ");
     return {
-      key: "careful",
-      title: "Trade carefully",
-      tone: "warn",
-      why: [`${during.title} at ${args.ukTime(at)} UK. No new trades from ${args.ukTime(addMinutes(at, -15))} until ${args.ukTime(addMinutes(at, 30))}.`, ...notes].join(" "),
-    };
-  }
-  if (pre) {
-    const from = addMinutes(s.openAt, 30);
-    return {
-      key: "wait",
-      title: `Wait until ${args.ukTime(from)}`,
-      tone: "warn",
-      why: [`${pre.title} comes out before the open, so the first half hour will be wild.`, ...notes].join(" "),
+      key: "sit_out",
+      title: "Sit out",
+      tone: "bad",
+      why: [`${list}. Big news makes prices jump both ways, so your plan is no new trades today.`, ...notes].join(" "),
     };
   }
   if (notes.length) return { key: "careful", title: "Trade carefully", tone: "warn", why: notes.join(" ") };
@@ -120,4 +113,27 @@ export function gamePlan(v: DayVerdict, bias: Verdict | null, timeline: Segment[
   plan.push("Only enter if every box on your setup checklist is ticked. Set your stop order straight away.");
   plan.push("Log the trade straight after. It takes 20 seconds.");
   return plan;
+}
+
+export type DayBanner = {
+  /** "bad" = no new trades; "warn" = you can trade, with care. */
+  tone: "bad" | "warn";
+  title: string;
+  reasons: { label: string; ukTime: string | null; explain: string }[];
+};
+
+/**
+ * The home screen banner for a trading day: shown only for market holidays,
+ * half days and high-impact US news. Null on a normal day (or a weekend).
+ */
+export function dayBanner(day: string, events: MarketEvent[], ukTime: (d: Date) => string): DayBanner | null {
+  if (isWeekend(day)) return null;
+  const s = marketSession(day);
+  if (!s.open) return { tone: "bad", title: "No-trade day", reasons: [{ label: s.reason.replace(/\.$/, ""), ukTime: null, explain: "The US market is shut all day." }] };
+  const high = events.filter((e) => e.impact === "High");
+  const reasons: DayBanner["reasons"] = high.map((e) => ({ label: e.title, ukTime: ukTime(nyTime(day, e.timeNy)), explain: e.explain }));
+  if (s.earlyClose)
+    reasons.push({ label: `Half day (${s.earlyClose})`, ukTime: ukTime(s.closeAt), explain: "The market closes 3 hours early, at this time UK." });
+  if (!reasons.length) return null;
+  return high.length ? { tone: "bad", title: "No-trade day", reasons } : { tone: "warn", title: "Half day: trade with care", reasons };
 }

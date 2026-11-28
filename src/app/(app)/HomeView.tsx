@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DayBannerCard } from "@/components/DayBannerCard";
 import { EmptyState } from "@/components/EmptyState";
 import { EquityCurve } from "@/components/EquityCurve";
 import { PageHeader } from "@/components/PageHeader";
@@ -7,6 +8,8 @@ import { TradeRow } from "@/components/TradeRow";
 import { PlusIcon, SparkIcon } from "@/components/icons";
 import { gbp, pct, rMultiple, shortDate, tone } from "@/lib/format";
 import type { TradeWithRules } from "@/lib/journal";
+import type { DayBanner } from "@/lib/market/today";
+import type { WeekLimit } from "@/lib/maths";
 import type { Profile, Setup } from "@/lib/types";
 import { summarise } from "@/lib/summary";
 
@@ -21,12 +24,16 @@ export function HomeView({
   setups,
   now,
   pattern = null,
+  banner = null,
+  week = null,
 }: {
   profile: Profile;
   trades: TradeWithRules[];
   setups: Setup[];
   now: Date;
   pattern?: { title: string; detail: string } | null;
+  banner?: { banner: DayBanner; dayLabel: string } | null;
+  week?: WeekLimit | null;
 }) {
   const s = summarise(profile, trades, now);
   const setupName = new Map(setups.map((x) => [x.id, x.name]));
@@ -42,6 +49,8 @@ export function HomeView({
     <>
       <PageHeader title="OS Journal" logo />
       <main className="page wide">
+        {banner && <DayBannerCard banner={banner.banner} dayLabel={banner.dayLabel} />}
+
         <div className="row hide-mobile flex-wrap">
           <div className="flex flex-col gap-1">
             <span className="lbl">
@@ -130,6 +139,8 @@ export function HomeView({
               </div>
             </div>
 
+            {week && <WeekCard week={week} />}
+
             <Link href="/log" className="btn pri hide-desktop">
               <PlusIcon size={20} /> Log a trade
             </Link>
@@ -194,6 +205,32 @@ function Mini({ label, value, cls = "" }: { label: string; value: string; cls?: 
     <div className="flex flex-col gap-0.5">
       <span className="lbl">{label}</span>
       <b className={`num ${cls}`}>{value}</b>
+    </div>
+  );
+}
+
+function WeekCard({ week }: { week: WeekLimit }) {
+  const tone = week.over ? "var(--loss)" : week.full ? "var(--warning)" : "var(--gain)";
+  return (
+    <div className="card" style={{ gap: 8, padding: 14 }}>
+      <div className="row">
+        <span className="lbl">Trades this week (Mon–Sun)</span>
+        <span className="num text-[13px] font-bold" style={{ color: tone }}>
+          {week.used} / {week.max}
+        </span>
+      </div>
+      <div className="flex gap-1.5" aria-hidden="true">
+        {Array.from({ length: Math.max(week.max, week.used) }, (_, i) => (
+          <div key={i} className="h-2 flex-1 rounded-full" style={{ background: i < week.used ? (i >= week.max ? "var(--loss)" : tone) : "#222B3D" }} />
+        ))}
+      </div>
+      <span className="muted text-xs" style={{ lineHeight: 1.45 }}>
+        {week.over
+          ? `Over your limit of ${week.max}. Fewer, better trades beat lots of rushed ones. No more until Monday.`
+          : week.full
+            ? `That's your ${week.max} for the week. No new trades until Monday.`
+            : `${week.left} left this week. Only spend them on A+ setups.`}
+      </span>
     </div>
   );
 }

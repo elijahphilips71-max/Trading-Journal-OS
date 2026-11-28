@@ -5,3 +5,4 @@ export * from "./position";
 export * from "./stats";
 export * from "./targets";
 export * from "./breakdown";
+export * from "./weekly";

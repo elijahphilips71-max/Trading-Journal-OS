@@ -143,10 +143,10 @@ export async function TodayTab({ selected }: { selected?: string }) {
             </div>
           ))
         ) : (
-          <span className="muted">No Fed decision or jobs report on this day.</span>
+          <span className="muted">No Fed decision, jobs report or inflation report on this day.</span>
         )}
         <span className="muted text-[12px]" style={{ lineHeight: 1.5 }}>
-          Other news, like inflation (CPI) figures, isn&apos;t built in yet. Check a free economic calendar for &ldquo;high impact USD&rdquo; events before you trade.
+          Other news isn&apos;t built in. Check a free economic calendar for &ldquo;high impact USD&rdquo; events before you trade.
         </span>
       </div>
 
