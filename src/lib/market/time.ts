@@ -15,14 +15,24 @@ function offsetMinutes(at: Date, timeZone: string) {
   return Math.round((asUtc - at.getTime()) / 60000);
 }
 
-/** A New York wall-clock time on a day ("2026-11-30", "09:30") as a UTC Date. */
-export function nyTime(day: string, hhmm: string): Date {
+/** A wall-clock time in a time zone on a day ("2026-11-30", "09:30") as a UTC Date. */
+function zoneTime(day: string, hhmm: string, timeZone: string): Date {
   const [y, m, d] = day.split("-").map(Number);
   const [hh, mm] = hhmm.split(":").map(Number);
   const guess = new Date(Date.UTC(y, m - 1, d, hh, mm));
-  const first = new Date(guess.getTime() - offsetMinutes(guess, "America/New_York") * 60000);
+  const first = new Date(guess.getTime() - offsetMinutes(guess, timeZone) * 60000);
   // Re-check with the offset at the real instant (matters only near a clock change).
-  return new Date(guess.getTime() - offsetMinutes(first, "America/New_York") * 60000);
+  return new Date(guess.getTime() - offsetMinutes(first, timeZone) * 60000);
+}
+
+/** A New York wall-clock time on a day as a UTC Date. */
+export function nyTime(day: string, hhmm: string): Date {
+  return zoneTime(day, hhmm, "America/New_York");
+}
+
+/** A UK wall-clock time on a day as a UTC Date. */
+export function londonTime(day: string, hhmm: string): Date {
+  return zoneTime(day, hhmm, "Europe/London");
 }
 
 /** "14:30" in UK time. */

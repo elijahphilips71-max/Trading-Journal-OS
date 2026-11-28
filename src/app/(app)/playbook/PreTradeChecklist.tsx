@@ -12,6 +12,8 @@ export type ChecklistProps = {
   balance: string;
   /** e.g. "No-trade day: US inflation report (CPI) at 13:30 UK", or null on a normal day. */
   newsWarning: string | null;
+  /** A softer note, e.g. "No GBPUSD trades today: Bank of England rate decision at 12:00 UK." */
+  newsHint?: string | null;
   week: { used: number; max: number; full: boolean };
 };
 
@@ -26,11 +28,11 @@ function items(p: ChecklistProps): Item[] {
     { key: "entry", text: "Limit entry at the FVG or order block", hint: "FVG (fair value gap) = the gap the big move left. Order block = the last candle before that move. Set a limit order there, don't chase." },
     { key: "stop", text: "Stop goes beyond the sweep", hint: "For a buy: just under the lowest point of the sweep." },
     { key: "target", text: "Target is the opposite liquidity, at 2R or more", hint: "2R = you could win at least twice what you risk. If the old high is closer than that, skip it." },
-    { key: "risk", text: `Risk is 1–2%: ${p.riskLow}–${p.riskHigh}`, hint: `That's on your ${p.balance} paper account. The log form works out the share count for you.` },
+    { key: "risk", text: `Risk is 1–2%: ${p.riskLow}–${p.riskHigh}`, hint: `That's on your ${p.balance} paper account. The log form works out your position size for you.` },
     {
       key: "news",
-      text: "No big news today, and no earnings on this share within 2 days",
-      hint: p.newsWarning ?? "Nothing big built in for today. Still check Trade today? for earnings.",
+      text: "No big news today for this market",
+      hint: p.newsWarning ?? p.newsHint ?? "Nothing big built in for today. Glance at Trade today? to be sure.",
     },
     {
       key: "week",

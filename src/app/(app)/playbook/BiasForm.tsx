@@ -64,8 +64,8 @@ export function BiasForm({ day, dayLabel, initial, savedAt }: Props) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <span className="lbl">SPY daily trend</span>
-        <div className="chips" role="group" aria-label="SPY daily trend">
+        <span className="lbl">Daily trend</span>
+        <div className="chips" role="group" aria-label="Daily trend">
           {TRENDS.map(([k, label]) => (
             <button key={k} type="button" className={`chip ${trend === k ? "on" : ""}`} aria-pressed={trend === k} onClick={() => setTrend(k)}>
               {label}

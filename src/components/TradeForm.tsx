@@ -195,7 +195,7 @@ export function TradeForm(p: TradeFormProps) {
             onChange={(e) => setTicker(e.target.value.toUpperCase())}
             autoComplete="off"
             autoCapitalize="characters"
-            placeholder="e.g. SPY"
+            placeholder="e.g. XAUUSD"
             style={{ fontFamily: "var(--font-jetbrains)" }}
           />
         </div>
@@ -235,7 +235,7 @@ export function TradeForm(p: TradeFormProps) {
 
         {edit && (
           <div className="flex gap-2.5">
-            <Num id="sh" label="Shares" value={sharesIn} onChange={setSharesIn} />
+            <Num id="sh" label="Size (units)" value={sharesIn} onChange={setSharesIn} />
             {closed && <Num id="ex" label="Exit $" value={exit} onChange={setExit} />}
           </div>
         )}
@@ -254,7 +254,7 @@ export function TradeForm(p: TradeFormProps) {
               <>
                 <div className="grid3">
                   <div className="kv">
-                    <span>Buy this many</span>
+                    <span>Size (units)</span>
                     <b>{shareCount(calc.shares)}</b>
                   </div>
                   <div className="kv">
@@ -270,8 +270,13 @@ export function TradeForm(p: TradeFormProps) {
                   Costs {usd(calc.positionUsd)} ({gbp(calc.positionGbp)}) at {p.fx.toFixed(4)} $/£
                   {p.fxLive ? "" : " (estimated rate)"}
                 </span>
+                <span className="muted text-xs" style={{ lineHeight: 1.45 }}>
+                  Units: Gold = ounces, NAS100 = $1 per point, GBPUSD = pounds. If your broker uses lots, 1 lot of GBPUSD is 100,000 units.
+                </span>
                 {calc.tooBig && (
-                  <div className="notice warn">Position is bigger than your account. Use a wider stop or a cheaper share.</div>
+                  <div className="notice warn">
+                    The position is bigger than your account, so it uses leverage (borrowed money). That&apos;s normal for CFDs, but your risk stays the {gbp(calc.riskGbp)} above only if you set the stop.
+                  </div>
                 )}
               </>
             ) : (

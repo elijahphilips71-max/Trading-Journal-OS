@@ -40,6 +40,9 @@ export function DayBannerCard({ banner, dayLabel }: { banner: DayBanner; dayLabe
             <span className="flex min-w-0 flex-col">
               <span className="font-semibold">{r.label}</span>
               <span className="muted text-[13px]">{r.explain}</span>
+              <span className="text-[12px] font-semibold" style={{ color: t.color }}>
+                Moves: {r.markets}
+              </span>
             </span>
           </li>
         ))}
@@ -49,7 +52,9 @@ export function DayBannerCard({ banner, dayLabel }: { banner: DayBanner; dayLabe
         <span className="text-[13px]" style={{ lineHeight: 1.45 }}>
           {banner.tone === "bad"
             ? "Your plan: no new trades. You can still manage trades you already have open."
-            : "Only take A+ setups, and don't hold a new trade into the early close."}
+            : banner.title.startsWith("No ")
+              ? "The other markets are fine. Only take A+ setups."
+              : "Only take A+ setups, and don't open a new trade just before the early close."}
           {banner.reasons.some((r) => r.ukTime) && <span className="muted"> Times are UK time.</span>}
         </span>
         <Link className="btn sec" style={{ minHeight: 44, fontSize: 14 }} href="/playbook?tab=today">
