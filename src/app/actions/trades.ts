@@ -47,7 +47,7 @@ function atFor(day: string | null | undefined) {
 }
 
 function baseChecks(input: TradeInput): string | null {
-  if (!cleanTicker(input.ticker)) return "Add a ticker, like SPY or AAPL.";
+  if (!cleanTicker(input.ticker)) return "Add a ticker, like XAUUSD, NAS100 or GBPUSD.";
   if (input.direction !== "long" && input.direction !== "short") return "Pick Long or Short.";
   if (input.notes && input.notes.length > 4000) return "Notes are too long.";
   return null;
@@ -141,7 +141,7 @@ export async function updateTrade(id: string, input: TradeInput): Promise<Action
   if (!existing) return { ok: false, error: "Trade not found." };
 
   const shares = Number(input.shares);
-  if (!Number.isFinite(shares) || shares <= 0) return { ok: false, error: "Shares must be more than 0." };
+  if (!Number.isFinite(shares) || shares <= 0) return { ok: false, error: "Size must be more than 0." };
   if (!(input.entry > 0) || !(input.stop > 0)) return { ok: false, error: "Entry and stop must be more than $0." };
   if (input.entry === input.stop) return { ok: false, error: "Stop can't be the same as entry." };
 

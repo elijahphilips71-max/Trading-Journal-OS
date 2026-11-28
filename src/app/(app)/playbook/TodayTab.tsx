@@ -3,8 +3,8 @@ import { requireOnboarded } from "@/lib/data";
 import { listTrades, recentTickers } from "@/lib/journal";
 import { londonDay } from "@/lib/maths";
 import { earningsBetween, earningsConfigured } from "@/lib/market/earnings";
-import { eventsOn } from "@/lib/market/events";
-import { nyTime, ukClock } from "@/lib/market/time";
+import { eventsOn, marketList, UK_DATES_UNTIL } from "@/lib/market/events";
+import { ukClock } from "@/lib/market/time";
 import { dayTimeline, gamePlan, marketSession, tradeVerdict, type Tone } from "@/lib/market/today";
 import { biasVerdict, isTradingDay, nextTradingDay, type Trend, type Zone } from "@/lib/playbook";
 
@@ -132,7 +132,7 @@ export async function TodayTab({ selected }: { selected?: string }) {
             <div key={e.title} className="flex flex-col gap-1 py-1">
               <div className="row">
                 <span className="font-semibold">
-                  <span className="num">{ukClock(nyTime(day, e.timeNy))}</span> {e.title}
+                  <span className="num">{ukClock(e.at)}</span> {e.title}
                 </span>
                 <span className={`pill ${e.impact === "High" ? "bad" : e.impact === "Medium" ? "warn" : "neutral"}`}>{e.impact}</span>
               </div>
@@ -140,13 +140,17 @@ export async function TodayTab({ selected }: { selected?: string }) {
                 {e.explain}
                 {e.estimated ? " This is the usual date; double-check it." : ""}
               </span>
+              <span className="text-[12px] font-semibold" style={{ color: "var(--warning)" }}>
+                Moves: {marketList(e.markets)}
+              </span>
             </div>
           ))
         ) : (
-          <span className="muted">No Fed decision, jobs report or inflation report on this day.</span>
+          <span className="muted">No big US or UK news built in for this day.</span>
         )}
         <span className="muted text-[12px]" style={{ lineHeight: 1.5 }}>
-          Other news isn&apos;t built in. Check a free economic calendar for &ldquo;high impact USD&rdquo; events before you trade.
+          Built in: the Fed, US jobs and US inflation (these move all three markets), plus the Bank of England and UK inflation, economy and jobs figures (these move GBPUSD).
+          {day > UK_DATES_UNTIL ? " UK figures after this date aren't built in yet." : ""} Check a free economic calendar for &ldquo;high impact USD or GBP&rdquo; events too.
         </span>
       </div>
 

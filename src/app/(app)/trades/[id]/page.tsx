@@ -73,7 +73,7 @@ export default async function TradePage({ params, searchParams }: PageProps<"/tr
           <div className="grid3">
             <KV label="Entry" value={usd(trade.entry)} />
             <KV label="Exit" value={usd(trade.exit)} />
-            <KV label="Shares" value={shareCount(trade.shares)} />
+            <KV label="Size (units)" value={shareCount(trade.shares)} />
             <KV label="Stop" value={usd(trade.stop)} />
             <KV label="Target" value={usd(trade.target)} />
             <KV label={`Risk (${trade.risk_pct}%)`} value={gbp(trade.risk_gbp)} />

@@ -68,7 +68,7 @@ async function BiasTab() {
       <div className="card">
         <span className="font-bold">Step 1: which way is the market leaning?</span>
         <span className="muted" style={{ lineHeight: 1.5 }}>
-          Open the SPY daily chart. This is your &ldquo;bias&rdquo;: the direction you&apos;ll trade in today. Two questions, then one answer.
+          Open the daily chart of the market you&apos;re looking at (Gold, NAS100 or GBPUSD). This is your &ldquo;bias&rdquo;: the direction you&apos;ll trade in today. Two questions, then one answer.
         </span>
         <TrendDiagram />
         <span className="muted text-[12px]" style={{ lineHeight: 1.5 }}>
@@ -106,10 +106,9 @@ async function ChecklistTab() {
   const trades = await listTrades(supabase);
   const balance = accountBalance(profile.starting_balance, trades);
   const banner = dayBanner(today, eventsOn(today), ukClock);
-  const newsWarning =
-    banner?.tone === "bad"
-      ? `No-trade day: ${banner.reasons.map((r) => (r.ukTime ? `${r.label} at ${r.ukTime} UK` : r.label)).join(", ")}.`
-      : null;
+  const list = banner?.reasons.map((r) => (r.ukTime ? `${r.label} at ${r.ukTime} UK` : r.label)).join(", ");
+  const newsWarning = banner?.tone === "bad" ? `No-trade day: ${list}.` : null;
+  const newsHint = banner && banner.tone === "warn" ? `${banner.title}: ${list}.` : null;
   const week = weeklyTrades(trades, now);
 
   return (
@@ -120,6 +119,7 @@ async function ChecklistTab() {
         riskHigh={gbp(balance * 0.02)}
         balance={gbp(balance)}
         newsWarning={newsWarning}
+        newsHint={newsHint}
         week={{ used: week.used, max: week.max, full: week.full }}
       />
       <Link className="btn sec" href="/playbook?tab=today">
