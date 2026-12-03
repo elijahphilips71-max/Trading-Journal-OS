@@ -144,6 +144,8 @@ export async function updateTrade(id: string, input: TradeInput): Promise<Action
   if (!Number.isFinite(shares) || shares <= 0) return { ok: false, error: "Size must be more than 0." };
   if (!(input.entry > 0) || !(input.stop > 0)) return { ok: false, error: "Entry and stop must be more than $0." };
   if (input.entry === input.stop) return { ok: false, error: "Stop can't be the same as entry." };
+  if (input.direction === "long" && input.stop > input.entry) return { ok: false, error: "For a long (buy), the stop goes below entry. Did you mean Short?" };
+  if (input.direction === "short" && input.stop < input.entry) return { ok: false, error: "For a short (sell), the stop goes above entry. Did you mean Long?" };
 
   const fxEntry = existing.fx_entry;
   const patch: Record<string, unknown> = {

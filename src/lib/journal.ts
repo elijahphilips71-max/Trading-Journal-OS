@@ -91,13 +91,7 @@ export function accountBalance(startingBalance: number, trades: TradeWithRules[]
   return calcBalance(startingBalance, toClosed(trades));
 }
 
-/** Most recent distinct tickers, for the quick-pick chips. */
-export function recentTickers(trades: Trade[], fallback = ["SPY", "QQQ", "AAPL", "NVDA", "MSFT"]) {
-  const seen: string[] = [];
-  for (const t of trades) if (!seen.includes(t.ticker)) seen.push(t.ticker);
-  for (const f of fallback) if (!seen.includes(f)) seen.push(f);
-  return seen.slice(0, 6);
-}
+export { MY_MARKETS, recentTickers } from "./tickers";
 
 export type Screenshot = { id: string; kind: "entry" | "exit"; storage_path: string; url: string | null };
 
