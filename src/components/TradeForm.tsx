@@ -6,7 +6,7 @@ import { addScreenshot } from "@/app/actions/screenshots";
 import { createTrade, updateTrade, type RuleTick, type TradeInput } from "@/app/actions/trades";
 import { uploadScreenshot } from "@/lib/images";
 import { looksOffline, queueTrade } from "@/lib/offline-queue";
-import { gbp, shareCount, usd } from "@/lib/format";
+import { gbp, rMultiple, shareCount, usd } from "@/lib/format";
 import { closeTrade as calcClose, positionSize, round } from "@/lib/maths";
 import { EMOTIONS, type Direction, type Rule, type Setup } from "@/lib/types";
 import type { TradeWithRules } from "@/lib/journal";
@@ -92,6 +92,12 @@ export function TradeForm(p: TradeFormProps) {
     return null;
   }, [edit, p.balance, p.fx, risk, direction, entry, stop, target]);
 
+  /** New trade that's already finished: its real result, win or loss. */
+  const newResult = useMemo(() => {
+    if (edit || !calc || !calc.ok || !(num(exit) > 0)) return null;
+    return calcClose({ direction, entry: num(entry), stop: num(stop), exit: num(exit), shares: calc.shares, fxEntry: p.fx });
+  }, [edit, calc, exit, direction, entry, stop, p.fx]);
+
   const editCalc = useMemo(() => {
     if (!edit || !t) return null;
     const e = num(entry), s = num(stop), sh = num(sharesIn);
@@ -121,8 +127,8 @@ export function TradeForm(p: TradeFormProps) {
       openedDay,
       source: t?.source ?? (p.prefillNote ? "screenshot" : "quick"),
       shares: edit ? num(sharesIn) : null,
-      exit: closed ? num(exit) : null,
-      closedDay: closed ? closedDay : null,
+      exit: closed || (!edit && num(exit) > 0) ? num(exit) : null,
+      closedDay: closed || (!edit && num(exit) > 0) ? closedDay : null,
     };
     if (!edit && calc && !calc.ok) return setError(calc.reason);
     const keepForLater = () => {
@@ -221,6 +227,23 @@ export function TradeForm(p: TradeFormProps) {
         </div>
 
         {!edit && (
+          <div className="flex flex-col gap-1.5">
+            <div className="flex gap-2.5">
+              <Num id="ex" label="Exit $ (if closed)" value={exit} onChange={setExit} />
+              {num(exit) > 0 && (
+                <div className="field">
+                  <label htmlFor="cd">Closed on</label>
+                  <input id="cd" type="date" value={closedDay} min={openedDay} max={p.today} onChange={(e) => setClosedDay(e.target.value)} />
+                </div>
+              )}
+            </div>
+            <span className="muted text-xs" style={{ lineHeight: 1.45 }}>
+              Trade already finished? Add the price you got out at and the app works out your profit or loss. Leave it empty if the trade is still open.
+            </span>
+          </div>
+        )}
+
+        {!edit && (
           <div className="flex flex-col gap-2">
             <span className="lbl">Risk (share of your account you could lose)</span>
             <div className="chips">
@@ -261,10 +284,19 @@ export function TradeForm(p: TradeFormProps) {
                     <span>You risk</span>
                     <b>{gbp(calc.riskGbp)}</b>
                   </div>
-                  <div className="kv">
-                    <span>Could make</span>
-                    <b className="up">{calc.rewardGbp == null ? "—" : gbp(calc.rewardGbp, { sign: true })}</b>
-                  </div>
+                  {newResult ? (
+                    <div className="kv">
+                      <span>{newResult.pnlGbp >= 0 ? "You made" : "You lost"}</span>
+                      <b className={newResult.pnlGbp >= 0 ? "up" : "dn"}>
+                        {gbp(newResult.pnlGbp, { sign: true })} · {rMultiple(newResult.r)}
+                      </b>
+                    </div>
+                  ) : (
+                    <div className="kv">
+                      <span>Could make (at target)</span>
+                      <b className="up">{calc.rewardGbp == null ? "—" : gbp(calc.rewardGbp, { sign: true })}</b>
+                    </div>
+                  )}
                 </div>
                 <span className="muted text-xs num">
                   Costs {usd(calc.positionUsd)} ({gbp(calc.positionGbp)}) at {p.fx.toFixed(4)} $/£
