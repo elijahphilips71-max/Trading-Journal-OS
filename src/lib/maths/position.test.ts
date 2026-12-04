@@ -87,3 +87,12 @@ describe("closeTrade", () => {
     expect(closeTrade({ ...t, stop: 100, exit: 101 }).r).toBe(0);
   });
 });
+
+describe("gold short (real example)", () => {
+  it("is a loss when gold goes up after you sell", () => {
+    // Sold gold at 3627, closed at 3691.5: price rose 64.5, so a short loses.
+    const r = closeTrade({ direction: "short", entry: 3627, stop: 3650, exit: 3691.5, shares: 1, fxEntry: 1.25 });
+    expect(r.pnlUsd).toBe(-64.5);
+    expect(r.r).toBeLessThan(0);
+  });
+});
