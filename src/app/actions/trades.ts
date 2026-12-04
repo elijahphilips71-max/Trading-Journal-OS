@@ -25,7 +25,7 @@ export type TradeInput = {
   source?: "quick" | "screenshot" | "csv";
   /** Edit only: keep the size he actually traded. */
   shares?: number | null;
-  /** Edit only, for closed trades. */
+  /** Exit price. On a new trade it's optional: fill it to log a trade that's already finished. */
   exit?: number | null;
   closedDay?: string | null;
   /** Set by the offline queue so a retried save can't create the same trade twice. */
@@ -100,13 +100,27 @@ export async function createTrade(input: TradeInput): Promise<ActionResult> {
   if (!pos.ok) return { ok: false, error: pos.reason };
   if (pos.shares <= 0) return { ok: false, error: "That stop is too wide for your risk. Move it closer to entry." };
 
+  // Already finished? Save it closed, with its real result (a loss shows as a loss).
+  const exit = input.exit != null && Number.isFinite(input.exit) && input.exit > 0 ? input.exit : null;
+  if (input.exit != null && input.exit !== 0 && exit == null) return { ok: false, error: "Exit price must be more than $0." };
+  if (exit != null && input.closedDay && DAY.test(input.closedDay) && input.openedDay && DAY.test(input.openedDay) && input.closedDay < input.openedDay) {
+    return { ok: false, error: "The close date can't be before the day you opened it." };
+  }
+  const closed =
+    exit == null
+      ? null
+      : calcClose({ direction: input.direction, entry: input.entry, stop: input.stop, exit, shares: pos.shares, fxEntry: fx.rate, fxExit: fx.rate });
+
   const { data, error } = await supabase
     .from("trades")
     .insert({
       ticker: cleanTicker(input.ticker),
       direction: input.direction,
-      status: "open",
+      status: closed ? "closed" : "open",
       opened_at: atFor(input.openedDay),
+      ...(closed
+        ? { exit, closed_at: atFor(input.closedDay), fx_exit: fx.rate, pnl_gbp: closed.pnlGbp, r_multiple: closed.r }
+        : {}),
       entry: input.entry,
       stop: input.stop,
       target: input.target,
