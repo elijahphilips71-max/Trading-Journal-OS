@@ -57,3 +57,20 @@ export type Trade = {
 export type TradeRule = { trade_id: string; rule_id: string | null; rule_text: string; followed: boolean; sort: number };
 
 export const EMOTIONS = ["Calm", "Confident", "Anxious", "FOMO", "Bored", "Revenge"] as const;
+
+export const BIASES = ["bullish", "bearish", "unclear"] as const;
+export type Bias = (typeof BIASES)[number];
+
+/** One practice rep on an old chart. Kept apart from trades on purpose. */
+export type Backtest = {
+  id: string;
+  market: string;
+  chart_date: string | null; // YYYY-MM-DD
+  bias: Bias | null;
+  /** Null = no trade, the setup wasn't there. */
+  r_multiple: number | null;
+  rules_followed: boolean | null;
+  lesson: string | null;
+  screenshot_path: string | null;
+  created_at: string;
+};
