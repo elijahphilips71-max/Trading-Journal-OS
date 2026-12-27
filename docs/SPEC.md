@@ -78,6 +78,9 @@ Filter chips All / Wins / Losses / Open (plus by setup later). Row: ticker tile,
 ### 3.6 Stats
 Month / all-time toggle. Tiles: net P&L, win rate, avg win vs avg loss, profit factor (with one-line explanations), average R. Equity curve. **Calendar** (Mon–Fri grid, P&L by close date, market holidays greyed). By-setup bars. By emotion, by weekday, by hold time (later). AI "Patterns this month" bullets.
 
+### 3.6b Backtest
+Practice reps on old charts (TradingView Bar Replay), stored in their own `backtests` table. They never count in the balance, stats, targets, weekly trade limit or Dad's view. Each has a market, bias, result in R (or "no trade"), rules followed, one lesson, chart date and screenshot. Only the result is required. Shows 10-a-week and 50-test progress, win rate, average R, and results by market and by rules followed. On a phone it opens from the Trades tab.
+
 ### 3.7 Dad's view
 - Settings: toggle live read-only link on/off, copy link, regenerate link, toggles "show my trade notes", "show AI coach reviews".
 - Public page (no login) at `/r/<random-token>`: light theme, "Elijah's paper trading · LIVE", targets met X of 4, month boxes (Nov/Dec/Jan %), each target with value, trades so far, last updated time; optional latest note and coach summary. No editing, no other data exposed.
@@ -113,6 +116,7 @@ Configurable: `start_date`, `starting_balance` (£500), `period_months` (3), `mi
 - `ai_reviews` (trade_id, grade, went_well, fix_next, model, created_at); `ai_patterns` (period, bullets json, created_at)
 - `setups` (id, user_id, name, one_liner, checklist json, entry_rule, stop_rule, target_rule, avoid, example_image_path, sort)
 - `rules` (id, user_id, text, active, sort) — starter set: Daily bias agrees with the trade; Entered at my setup, not chasing; Stop set before I entered; Risk is 1–2% of my account; No earnings or big news in 2 days
+- `backtests` (id, user_id, market, chart_date, bias, r_multiple null = no trade, rules_followed, lesson, screenshot_path, created_at)
 - `daily_plans` (user_id, date, spy_trend, range_zone, old_high, old_low, verdict, notes)
 - `share_links` (token, user_id, enabled, show_notes, show_ai, created_at)
 - Row-level security: users only see their own rows; the public share page reads through a server endpoint that returns only the whitelisted summary.

@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { Logo } from "./Logo";
 import { OfflineSync } from "./OfflineSync";
 import {
+  BacktestIcon,
   HomeIcon,
   LinkIcon,
   PlaybookIcon,
@@ -22,6 +23,7 @@ const ICONS: Record<NavItem["icon"], (p: { size?: number }) => ReactNode> = {
   trades: TradesIcon,
   playbook: PlaybookIcon,
   stats: StatsIcon,
+  backtest: BacktestIcon,
   coach: SparkIcon,
   dad: LinkIcon,
   settings: SettingsIcon,
@@ -30,6 +32,7 @@ const ICONS: Record<NavItem["icon"], (p: { size?: number }) => ReactNode> = {
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const tabs = NAV.slice(0, 4);
+  const backtesting = isActive(pathname, "/backtest");
 
   return (
     <div className="shell">
@@ -66,9 +69,11 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <nav className="tabbar" aria-label="Main">
         {tabs.slice(0, 2).map((t) => (
-          <Tab key={t.href} item={t} on={isActive(pathname, t.href)} />
+          // Backtests sit behind the Trades tab on a phone.
+          <Tab key={t.href} item={t} on={isActive(pathname, t.href) || (t.href === "/trades" && backtesting)} />
         ))}
-        <Link href="/log" className="fab" aria-label="Log a trade">
+        {/* On the Backtest pages the + logs a backtest, so practice can't land in his real trades by mistake. */}
+        <Link href={backtesting ? "/backtest/new" : "/log"} className="fab" aria-label={backtesting ? "Log a backtest" : "Log a trade"}>
           <PlusIcon size={26} />
         </Link>
         {tabs.slice(2).map((t) => (

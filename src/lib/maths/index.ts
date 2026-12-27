@@ -6,3 +6,4 @@ export * from "./stats";
 export * from "./targets";
 export * from "./breakdown";
 export * from "./weekly";
+export * from "./backtest";

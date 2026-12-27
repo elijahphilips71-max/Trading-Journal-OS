@@ -43,6 +43,12 @@ export const StatsIcon = (p: P) => (
     <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
   </svg>
 );
+export const BacktestIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5" />
+    <path d="M4 4v4.5h4.5M12 8v4l3 2" />
+  </svg>
+);
 export const LinkIcon = (p: P) => (
   <svg {...base(p)}>
     <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" />

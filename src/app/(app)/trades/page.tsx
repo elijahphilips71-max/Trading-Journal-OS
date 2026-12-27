@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState } from "@/components/EmptyState";
+import { JournalTabs } from "@/components/JournalTabs";
 import { PageHeader } from "@/components/PageHeader";
 import { TradeRow } from "@/components/TradeRow";
 import { requireOnboarded } from "@/lib/data";
@@ -43,6 +44,7 @@ export default async function TradesPage({ searchParams }: PageProps<"/trades">)
     <>
       <PageHeader title="Trades" />
       <main className="page">
+        <JournalTabs on="trades" />
         <div className="chips" role="group" aria-label="Filter trades">
           {FILTERS.map((x) => (
             <Link key={x.key} href={href(x.key, setupFilter)} className={`chip ${f === x.key ? "on" : ""}`}>
